@@ -2,9 +2,6 @@ import torch
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
-device = "mps" if torch.backends.mps.is_available() else "cpu"
-
-print(f"Device detected: {device}")
 
 def load_mnist_data(
     batch_size: int = 64,
@@ -33,7 +30,7 @@ def viz_example(loader):
         label = labels[0]
         # undo normalization
         image = image * 0.5 + 0.5
-g        # remove channel dimension
+        # remove channel dimension
         image = image.squeeze()
         
         plt.imshow(image, cmap="gray")
