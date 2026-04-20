@@ -1,35 +1,44 @@
-import torch
-from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
+import numpy as np
+import cv2
 import matplotlib.pyplot as plt
 from dataclasses import dataclass
 
-@dataclass
-class Data_Loader:
-    batch_size: int = 64
-    root: str = "./data"
-    train: bool = True
-    shuffle: bool = True
-    num_workers: int = 0
+@dataclass # @dataclass helps to bypass broilerplate func like: __init__()
+class GenerateData:
+    def make_circle(size: int):
+        img = np.zeros((size, size), dtype=np.float32)
+        # Random center and radius (same ranges as the original)
+        # center_x = np.random.randint(int(size * 0.3), int(size * 0.7))
+        # center_y = np.random.randint(int(size * 0.3), int(size * 0.7))
+        center_x = int(size/2)
+        center_y = int(size/2)
+        radius  = np.random.randint(int(size * 0.2), int(size * 0.35) + 1) 
 
-    def load_mnist_data(self):
-        # .Compose() helps in applying multiple transformations at once
-        transformations = transforms.Compose([ 
-            transforms.ToTensor(),
-            transforms.Normalize((0.5,), (0.5,))
-        ])
+        cv2.circle(img, center=(center_x, center_y), radius=radius, color=1.0, thickness=-1)
 
-        dataset = datasets.MNIST(root=self.root, train=self.train, download=True, transform=transformations)
-        loader = DataLoader(
-            dataset,
-            batch_size=self.batch_size,
-            shuffle=self.shuffle,
-            num_workers=self.num_workers,
-        )
+        # Normalize to [-1, +1]
+        return img * 2.0 - 1.0
 
-        return loader
+    def make_square(size: int):
+        img = np.zeros((size, size), dtype=np.float32)
 
+        # Random center and half-side length
+        cx = np.random.randint(int(size * 0.3), int(size * 0.7))
+        cy = np.random.randint(int(size * 0.3), int(size * 0.7))
+        half = np.random.randint(int(size * 0.2), int(size * 0.35) + 1)
+
+        # Compute top-left and bottom-right corners from the center
+        top_left     = (cx - half, cy - half)
+        bottom_right = (cx + half, cy + half)
+
+        cv2.rectangle(img, top_left, bottom_right, color=1.0, thickness=-1)
+
+        # Normalize to [-1, +1]
+        return img * 2.0 - 1.0
 
 if __name__ == "__main__":
-    dl = Data_Loader()
-    loader = dl.load_mnist_data()
+    circle = GenerateData.make_circle(size=16)
+    # square = GenerateData.make_square(size=16)
+    plt.imshow(circle, cmap='gray')
+    # plt.imshow(square, cmap='gray', vmin=-1, vmax=1)
+    plt.show()
